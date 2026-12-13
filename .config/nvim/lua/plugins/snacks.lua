@@ -107,6 +107,13 @@ return {
 			desc = "(notify) Dismiss notifications",
 		},
 		{
+			"<leader>N",
+			function()
+				Snacks.notifier.show_history()
+			end,
+			desc = "(notify) Show notification history",
+		},
+		{
 			"<leader>pv",
 			function()
 				Snacks.explorer()
