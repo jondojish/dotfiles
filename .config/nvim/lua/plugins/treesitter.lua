@@ -7,6 +7,7 @@ return {
 		local ts = require("nvim-treesitter")
 
 		local parsers = {
+			"bash",
 			"c",
 			"lua",
 			"vim",
@@ -39,7 +40,10 @@ return {
 					ts.install(lang)
 				end
 
-				if not pcall(vim.treesitter.start) then
+				-- A parser without highlight queries would suppress built-in syntax.
+				local ok, highlights = pcall(vim.treesitter.query.get, lang, "highlights")
+				if not ok or not highlights or not pcall(vim.treesitter.start, args.buf, lang) then
+					vim.bo[args.buf].syntax = ft
 					return
 				end
 				-- treesitter-based indentation
