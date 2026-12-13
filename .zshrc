@@ -24,18 +24,31 @@ alias icat="kitten icat"
 alias grass='/Applications/GRASS-8.4.app/Contents/Resources/bin/grass'
 export GISBASE="/Applications/GRASS-8.4.app/Contents/Resources"
 
-# Add pyenv to PATH
+# Rebuild pyenv shims only when a version or its executables have changed.
 export PYENV_ROOT="$HOME/.pyenv"
-export PATH="$PYENV_ROOT/bin:$PATH"
+typeset -U path
+path=("$PYENV_ROOT/shims" "$PYENV_ROOT/bin" $path)
+() {
+    local dir
+    for dir in "$PYENV_ROOT"/versions(N/) "$PYENV_ROOT"/versions/*/bin(N/); do
+        if [[ "$dir" -nt "$PYENV_ROOT/shims" ]]; then
+            command pyenv rehash
+            break
+        fi
+    done
+}
 export CFLAGS="-I/opt/homebrew/opt/openssl/include"
 export LDFLAGS="-L/opt/homebrew/opt/openssl/lib"
 
-# Initialize pyenv
-eval "$(pyenv init --path)"
-
 # NOTE: FZF
 # Set up fzf key bindings and fuzzy completion
-eval "$(fzf --zsh)"
+if [[ -t 0 && -o zle ]]; then
+    if [[ -f ~/.fzf.zsh ]]; then
+        source ~/.fzf.zsh
+    else
+        eval "$(fzf --zsh)"
+    fi
+fi
 
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git "
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
@@ -56,8 +69,6 @@ function dev() {
     fi
 }
 
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Next level of an ls 
 # options :  --no-filesize --no-time --no-permissions 
@@ -105,8 +116,26 @@ export PATH="/usr/local/texlive/2025/bin/universal-darwin:$PATH"
 
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+    # Follow local aliases (e.g. default -> lts/* -> lts/jod -> v22.20.0).
+    # Let NVM handle ranges and anything that needs version resolution.
+    () {
+        local version=default
+        repeat 5; do
+            [[ -f "$NVM_DIR/alias/$version" ]] || break
+            version=$(<"$NVM_DIR/alias/$version")
+        done
+        local prefix="$NVM_DIR/versions/node/$version"
+        if [[ $version == v<->.<->.<-> && -x "$prefix/bin/node" ]]; then
+            export NVM_BIN="$prefix/bin" NVM_INC="$prefix/include/node"
+            path=("$NVM_BIN" ${path:#$NVM_DIR/versions/node/*/bin})
+            source "$NVM_DIR/nvm.sh" --no-use
+        else
+            source "$NVM_DIR/nvm.sh"
+        fi
+    }
+    [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+fi
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
