@@ -17,6 +17,7 @@ vim.keymap.set("n", "<leader>H", ":vertical resize -2<CR>", { silent = true })
 vim.keymap.set("n", "<leader>L", ":vertical resize +2<CR>", { silent = true })
 vim.keymap.set("n", "<leader>K", ":resize +2<CR>", { silent = true })
 vim.keymap.set("n", "<leader>J", ":resize -2<CR>", { silent = true })
+vim.keymap.set("n", "<leader>=", "<C-w>=", { desc = "Even out split sizes", noremap = true, silent = true })
 
 -- don't yank when pasting in a selction, or when deleting
 vim.keymap.set("x", "<leader>p", [["_dP]], { desc = "Paste without yanking" })
@@ -56,3 +57,15 @@ vim.api.nvim_set_keymap("n", "q:", "<Nop>", { noremap = true, silent = true })
 -- stay in indent mode after indent
 vim.keymap.set("v", "<", "<gv")
 vim.keymap.set("v", ">", ">gv")
+
+vim.keymap.set("n", "<leader>yfr", function()
+	local rel = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":.")
+	vim.fn.setreg("+", rel)
+	vim.notify("Yanked (relative): " .. rel)
+end, { desc = "Yank relative file path" })
+
+vim.keymap.set("n", "<leader>yfa", function()
+	local abs = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p")
+	vim.fn.setreg("+", abs)
+	vim.notify("Yanked (absolute): " .. abs)
+end, { desc = "Yank absolute file path" })

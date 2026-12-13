@@ -2,23 +2,27 @@ return {
 	"kylechui/nvim-surround",
 	version = "*", -- Use for stability; omit to use `main` branch for the latest features
 	event = "VeryLazy",
+	-- v4 sets its default keymaps at plugin-load time (plugin/nvim-surround.lua),
+	-- gated on this global. It must be set before the plugin loads, hence `init`.
+	init = function()
+		vim.g.nvim_surround_no_mappings = true
+	end,
 	config = function()
-		require("nvim-surround").setup({
-			-- Configuration here, or leave empty to use defaults
-			keymaps = {
-				insert = "<C-g>s",
-				insert_line = "<C-g>S",
-				normal = "ys",
-				normal_cur = "yss",
-				normal_line = "yS",
-				normal_cur_line = "ySS",
-				visual = "S",
-				visual_line = "gS",
-				delete = "d<leader>s",
-				change = "c<leader>s",
-				change_line = "mcS",
-			},
-		})
+		require("nvim-surround").setup({})
+
+		-- v4 removed the `keymaps` field from setup(); bind the <Plug> mappings directly.
+		local map = vim.keymap.set
+		map("i", "<C-g>s", "<Plug>(nvim-surround-insert)", { desc = "Surround insert" })
+		map("i", "<C-g>S", "<Plug>(nvim-surround-insert-line)", { desc = "Surround insert line" })
+		map("n", "ys", "<Plug>(nvim-surround-normal)", { desc = "Surround motion" })
+		map("n", "yss", "<Plug>(nvim-surround-normal-cur)", { desc = "Surround current line" })
+		map("n", "yS", "<Plug>(nvim-surround-normal-line)", { desc = "Surround motion, new lines" })
+		map("n", "ySS", "<Plug>(nvim-surround-normal-cur-line)", { desc = "Surround current line, new lines" })
+		map("x", "S", "<Plug>(nvim-surround-visual)", { desc = "Surround selection" })
+		map("x", "gS", "<Plug>(nvim-surround-visual-line)", { desc = "Surround selection, new lines" })
+		map("n", "d<leader>s", "<Plug>(nvim-surround-delete)", { desc = "Delete surrounding pair" })
+		map("n", "c<leader>s", "<Plug>(nvim-surround-change)", { desc = "Change surrounding pair" })
+		map("n", "mcS", "<Plug>(nvim-surround-change-line)", { desc = "Change surrounding pair, new lines" })
 	end,
 }
 

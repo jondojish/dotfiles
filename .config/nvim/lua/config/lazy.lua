@@ -20,11 +20,6 @@ require("lazy").setup({
 	spec = {
 		-- import your plugins
 		{ import = "plugins" },
-		{
-			"vhyrro/luarocks.nvim",
-			priority = 1000, -- Very high priority is required, luarocks.nvim should run as the first plugin in your config.
-			config = true,
-		},
 	},
 
 	-- Configure any other settings here. See the documentation for more details.
@@ -32,4 +27,20 @@ require("lazy").setup({
 	install = { colorscheme = { "habamax" } },
 	-- automatically check for plugin updates
 	checker = { enabled = false },
+	-- Disable unused built-in plugins to speed up startup. netrw is replaced
+	-- by Snacks.explorer.
+	performance = {
+		rtp = {
+			disabled_plugins = {
+				"gzip",
+				"tarPlugin",
+				"zipPlugin",
+				"tohtml",
+				"tutor",
+				"netrwPlugin",
+				"rplugin",
+				"spellfile",
+			},
+		},
+	},
 })

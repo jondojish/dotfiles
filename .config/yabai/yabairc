@@ -1,0 +1,50 @@
+#!/bin/bash
+
+# Start yabai at login - Yabai is typically run as a launchd agent.
+# The user's launchd agent is responsible for starting yabai and skhd automatically on login.
+# This part is handled by the Homebrew installation process and creating a symlink.
+# For example, `brew services start yabai` will set this up for you.
+
+# Normalizations - yabai's default behavior is to balance splits.
+# This corresponds to `enable-normalization-flatten-containers = true` in Aerospace.
+yabai -m config auto_balance on
+
+# Layouts
+# Yabai's primary layout is 'bsp' (binary space partitioning), which is similar to AeroSpace's 'tiles'.
+# There is no direct equivalent to AeroSpace's 'accordion' layout.
+yabai -m config layout bsp
+
+# Orientation
+# 'auto' is not a direct setting in yabai. It defaults to an intelligent orientation.
+# You can set the initial split orientation with:
+# yabai -m config window_placement second_child
+# yabai -m config window_placement first_child
+
+# Mouse follows focus
+yabai -m config mouse_follows_focus on
+
+# Gaps
+# The gap settings in AeroSpace are mapped to padding and gaps in yabai.
+# inner.horizontal = 2, inner.vertical = 2 -> window_gap = 2
+# outer.left = 0, outer.bottom = 0, outer.top = 0, outer.right = 0 -> padding is 0 by default.
+yabai -m config window_gap 2
+yabai -m config top_padding 0
+yabai -m config bottom_padding 0
+yabai -m config left_padding 0
+yabai -m config right_padding 0
+
+# Floating windows for specific applications
+# This is handled by yabai's rules.
+# Add these lines to your yabairc.
+yabai -m rule --add app="^Finder$" manage=off
+yabai -m rule --add app="^Settings$" manage=off
+yabai -m rule --add app="^System Settings$" manage=off # for newer macOS versions
+yabai -m rule --add app="^Folx$" manage=off
+yabai -m rule --add app="^Reminders$" manage=off
+yabai -m rule --add app="^Find My$" manage=off
+yabai -m rule --add app="^Spotify$" manage=off
+yabai -m rule --add app="^Activity Monitor$" manage=off
+yabai -m rule --add app="^Mail$" manage=off
+yabai -m rule --add app="^Messages$" manage=off
+yabai -m rule --add app="^Notes$" manage=off
+yabai -m rule --add app="^Calendar$" manage=off

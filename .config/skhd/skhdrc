@@ -1,0 +1,36 @@
+# --- Changing Focus ---
+# change window focus within space
+alt - j : yabai -m window --focus south
+alt - k : yabai -m window --focus north
+alt - h : yabai -m window --focus west
+alt - l : yabai -m window --focus east
+
+# --- Modify Layout ---
+
+# balance out tree 
+shift + alt - r : yabai -m space --balance
+
+# --- Moving Windows Arround ---
+
+# swap windows within space
+shift + alt - j : yabai -m window --swap south
+shift + alt - k : yabai -m window --swap north
+shift + alt - h : yabai -m window --swap west
+shift + alt - l : yabai -m window --swap east
+
+# maximize a window
+shift + alt - f : yabai -m window --toggle zoom-fullscreen
+
+# toggle window float
+alt - f : yabai -m window --toggle float --grid 4:4:1:1:2:2
+
+# move window and split
+ctrl + alt - j : yabai -m window --warp south
+ctrl + alt - k : yabai -m window --warp north
+ctrl + alt - h : yabai -m window --warp west
+ctrl + alt - l : yabai -m window --warp east
+
+# stop/start/restart yabai
+ctrl + alt - q : yabai --stop-service
+ctrl + alt - o : yabai --start-service
+ctrl + alt - r : yabai --restart-service

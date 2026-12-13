@@ -11,6 +11,9 @@ return {
 				--     dark = "mocha",
 				-- },
 				transparent_background = true, -- disables setting the background color.
+				-- Make floating-window borders/titles transparent too (NormalFloat,
+				-- FloatBorder, FloatTitle) — fixes the dark rectangles around pickers.
+				float = { transparent = true, solid = false },
 				show_end_of_buffer = false, -- shows the '~' characters after the end of buffers
 				term_colors = false, -- sets terminal colors (e.g. `g:terminal_color_0`)
 				dim_inactive = {
@@ -37,29 +40,26 @@ return {
 					-- miscs = {}, -- Uncomment to turn off hard-coded styles
 				},
 				color_overrides = {},
-				custom_highlights = {
-					NormalFloat = { bg = "none" },
-					TelescopeNormal = { bg = "none" },
-					TelescopeBorder = { bg = "none" },
-					TelescopePromptNormal = { bg = "none" },
-					TelescopePromptBorder = { bg = "none" },
-					TelescopeResultsNormal = { bg = "none" },
-					TelescopeResultsBorder = { bg = "none" },
-					TelescopePreviewNormal = { bg = "none" },
-					TelescopePreviewBorder = { bg = "none" },
-				},
+				custom_highlights = function(colors)
+					return {
+						NormalFloat = { bg = colors.none },
+						-- Picker colors come from catppuccin's `snacks` integration below;
+						-- transparency is inherited from NormalFloat.
+						-- The directory prefix defaults to NonText (too dim); brighten it.
+						SnacksPickerDir = { fg = colors.subtext0 },
+						SnacksPickerPathHidden = { fg = colors.overlay1 },
+					}
+				end,
 				default_integrations = true,
 				integrations = {
 					cmp = true,
 					gitsigns = true,
-					nvimtree = true,
 					treesitter = true,
-					notify = true,
 					mini = {
 						enabled = true,
 						indentscope_color = "",
 					},
-					telescope = { enabled = true }, -- optional style key exists in some versions
+					snacks = { enabled = true },
 
 					-- For more plugins integrations please scroll down (https://github.com/catppuccin/nvim#integrations)
 				},

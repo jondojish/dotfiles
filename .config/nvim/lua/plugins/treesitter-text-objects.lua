@@ -1,54 +1,59 @@
 return {
 	"nvim-treesitter/nvim-treesitter-textobjects",
-	lazy = true,
+	branch = "main",
+	dependencies = { "nvim-treesitter/nvim-treesitter" },
 	event = "BufReadPre",
 	config = function()
-		require("nvim-treesitter.configs").setup({
-			textobjects = {
-				select = {
-					enable = true,
-
-					-- Automatically jump forward to textobj, similar to targets.vim
-					lookahead = true,
-
-					keymaps = {
-						-- You can use the capture groups defined in textobjects.scm
-						["af"] = "@function.outer",
-						["if"] = "@function.inner",
-						["a="] = { query = "@assignment.rhs", desc = "Select outer part of an assignment" },
-						["i="] = { query = "@assignment.lhs", desc = "Select inner part of an assignment" },
-						["ac"] = { query = "@class.outer", desc = "Select outer part of a class region" },
-						["ic"] = { query = "@class.inner", desc = "Select inner part of a class region" },
-						["am"] = { query = "@call.outer", desc = "Select outer part of a function call" },
-						["im"] = { query = "@call.inner", desc = "Select inner part of a function call" },
-						["aa"] = { query = "@parameter.outer", desc = "Select outer part of a parameter/argument" },
-						["ia"] = { query = "@parameter.inner", desc = "Select inner part of a parameter/argument" },
-					},
-					include_surrounding_whitespace = false,
-				},
-				move = {
-					enable = true,
-					set_jumps = true, -- whether to set jumps in the jumplist
-					goto_next_start = {
-						["]f"] = { query = "@function.outer", desc = "Next method/function def start" },
-						["]c"] = { query = "@class.outer", desc = "Next class start" },
-					},
-					goto_next_end = {
-						["]F"] = { query = "@function.outer", desc = "Next method/function def end" },
-						["]C"] = { query = "@class.outer", desc = "Next class end" },
-					},
-					goto_previous_start = {
-						["[f"] = { query = "@function.outer", desc = "Prev method/function def start" },
-						["[c"] = { query = "@class.outer", desc = "Prev class start" },
-					},
-					goto_previous_end = {
-						["[F"] = { query = "@function.outer", desc = "Prev method/function def end" },
-						["[C"] = { query = "@class.outer", desc = "Prev class end" },
-					},
-				},
+		require("nvim-treesitter-textobjects").setup({
+			select = {
+				lookahead = true,
+				include_surrounding_whitespace = false,
+			},
+			move = {
+				set_jumps = true,
 			},
 		})
-		local ts_repeat_move = require("nvim-treesitter.textobjects.repeatable_move")
+
+		-- Selection text objects
+		local select = require("nvim-treesitter-textobjects.select")
+		local selections = {
+			["af"] = "@function.outer",
+			["if"] = "@function.inner",
+			["a="] = "@assignment.rhs",
+			["i="] = "@assignment.lhs",
+			["ac"] = "@class.outer",
+			["ic"] = "@class.inner",
+			["am"] = "@call.outer",
+			["im"] = "@call.inner",
+			["aa"] = "@parameter.outer",
+			["ia"] = "@parameter.inner",
+		}
+		for lhs, capture in pairs(selections) do
+			vim.keymap.set({ "x", "o" }, lhs, function()
+				select.select_textobject(capture, "textobjects")
+			end)
+		end
+
+		-- Movement text objects
+		local move = require("nvim-treesitter-textobjects.move")
+		local movements = {
+			["]f"] = { move.goto_next_start, "@function.outer", "Next function start" },
+			["]c"] = { move.goto_next_start, "@class.outer", "Next class start" },
+			["]F"] = { move.goto_next_end, "@function.outer", "Next function end" },
+			["]C"] = { move.goto_next_end, "@class.outer", "Next class end" },
+			["[f"] = { move.goto_previous_start, "@function.outer", "Prev function start" },
+			["[c"] = { move.goto_previous_start, "@class.outer", "Prev class start" },
+			["[F"] = { move.goto_previous_end, "@function.outer", "Prev function end" },
+			["[C"] = { move.goto_previous_end, "@class.outer", "Prev class end" },
+		}
+		for lhs, spec in pairs(movements) do
+			vim.keymap.set({ "n", "x", "o" }, lhs, function()
+				spec[1](spec[2], "textobjects")
+			end, { desc = spec[3] })
+		end
+
+		-- Repeatable moves
+		local ts_repeat_move = require("nvim-treesitter-textobjects.repeatable_move")
 
 		-- vim way: ; goes to the direction you were moving.
 		vim.keymap.set({ "n", "x", "o" }, ";", ts_repeat_move.repeat_last_move)

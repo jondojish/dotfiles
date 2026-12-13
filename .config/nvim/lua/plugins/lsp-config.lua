@@ -17,11 +17,11 @@ return {
 	{
 		-- Main LSP Configuration
 		"neovim/nvim-lspconfig",
+		event = "VeryLazy",
 		dependencies = {
 			-- Automatically install LSPs and related tools to stdpath for Neovim
 			{ "mason-org/mason.nvim", config = true }, -- NOTE: Must be loaded before dependants
 			"mason-org/mason-lspconfig.nvim",
-			"jay-babu/mason-null-ls.nvim",
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 
 			-- Useful status updates for LSP.
@@ -76,31 +76,39 @@ return {
 					-- Jump to the definition of the word under your cursor.
 					--  This is where a variable was first declared, or where a function is defined, etc.
 					--  To jump back, press <C-t>.
-					map("gd", require("telescope.builtin").lsp_definitions, "Goto Definition")
+					map("gd", function()
+						Snacks.picker.lsp_definitions()
+					end, "Goto Definition")
 
 					-- Find references for the word under your cursor.
-					map("gr", require("telescope.builtin").lsp_references, "Goto References")
+					map("gr", function()
+						Snacks.picker.lsp_references()
+					end, "Goto References")
 
 					-- Jump to the implementation of the word under your cursor.
 					--  Useful when your language has ways of declaring types without an actual implementation.
-					map("gI", require("telescope.builtin").lsp_implementations, "Goto Implementation")
+					map("gI", function()
+						Snacks.picker.lsp_implementations()
+					end, "Goto Implementation")
 
 					-- Jump to the type of the word under your cursor.
 					--  Useful when you're not sure what type a variable is and you want to see
 					--  the definition of its *type*, not where it was *defined*.
-					map("<leader>D", require("telescope.builtin").lsp_type_definitions, "Type Definition")
+					map("<leader>D", function()
+						Snacks.picker.lsp_type_definitions()
+					end, "Type Definition")
 
 					-- Fuzzy find all the symbols in your current document.
 					--  Symbols are things like variables, functions, types, etc.
-					map("<leader>ds", require("telescope.builtin").lsp_document_symbols, "Search Document Symbols")
+					map("<leader>ds", function()
+						Snacks.picker.lsp_symbols()
+					end, "Search Document Symbols")
 
 					-- Fuzzy find all the symbols in your current workspace.
 					--  Similar to document symbols, except searches over your entire project.
-					map(
-						"<leader>ws",
-						require("telescope.builtin").lsp_dynamic_workspace_symbols,
-						"Search Workspace Symbols"
-					)
+					map("<leader>ws", function()
+						Snacks.picker.lsp_workspace_symbols()
+					end, "Search Workspace Symbols")
 
 					-- Rename the variable under your cursor.
 					--  Most Language Servers support renaming across files, etc.
@@ -122,7 +130,7 @@ return {
 					--
 					-- When you move your cursor, the highlights will be cleared (the second autocommand).
 					local client = vim.lsp.get_client_by_id(event.data.client_id)
-					if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+					if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
 						local highlight_augroup =
 							vim.api.nvim_create_augroup("kickstart-lsp-highlight", { clear = false })
 						vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
@@ -150,7 +158,7 @@ return {
 					-- code, if the language server you are using supports them
 					--
 					-- This may be unwanted, since they displace some of your code
-					if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+					if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
 						map("<leader>th", function()
 							vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }))
 						end, "[T]oggle Inlay [H]ints")
@@ -191,6 +199,43 @@ return {
 				graphql = {},
 				-- sqls = {},
 				eslint = {},
+				cucumber_language_server = {
+					-- The preload teaches the server about cucumber-java8 lambda step definitions
+					cmd = {
+						"node",
+						"--import",
+						vim.fn.stdpath("config") .. "/scripts/cucumber-java8.mjs",
+						vim.fn.stdpath("data") .. "/mason/bin/cucumber-language-server",
+						"--stdio",
+					},
+					before_init = function()
+						require("config.cucumber").sync_library_glue()
+					end,
+					-- Globs are relative to the repo root and replace the server defaults. Leading `*/`
+					-- covers nested suites; avoid a leading `**/`, which would walk node_modules.
+					settings = {
+						cucumber = {
+							features = {
+								"src/test/**/*.feature",
+								"src/acceptance/**/*.feature",
+								"features/**/*.feature",
+								"*/features/**/*.feature",
+								"tests/**/*.feature",
+								"cypress/**/*.feature",
+							},
+							glue = {
+								"src/test/**/*.java",
+								"src/acceptance/**/*.java",
+								"features/**/*.{js,ts}",
+								"*/features/**/*.{js,ts}",
+								"*/steps/**/*.{js,ts}",
+								"cypress/**/step_definitions/**/*.{js,ts}",
+								"tests/**/*.py",
+								require("config.cucumber").library_glue_dir .. "/**/*.java",
+							},
+						},
+					},
+				},
 				--
 				--
 				-- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
@@ -267,50 +312,50 @@ return {
 			--    :Mason
 			--
 			--  You can press `g?` for help in this menu.
-			require("mason").setup()
 
-			-- You can add other tools here that you want Mason to install
-			-- for you, so that they are available from within Neovim.
-			local ensure_installed = vim.tbl_keys(servers or {})
-			vim.list_extend(ensure_installed, {
-				"stylua", -- Used to format Lua code
-			})
+			-- mason-tool-installer handles the non-LSP tooling (formatters, linters).
+			-- LSP servers themselves are installed by mason-lspconfig below.
+			local ensure_installed = { "stylua" } -- Used to format Lua code
 			vim.list_extend(ensure_installed, formatters)
 			vim.list_extend(ensure_installed, linters)
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
+			-- VimEnter has already fired when this loads on VeryLazy
+			require("mason-tool-installer").run_on_start()
 
+			-- Broadcast our extended (cmp) capabilities to every server.
+			vim.lsp.config("*", { capabilities = capabilities })
+
+			-- Apply per-server overrides via the core LSP config API. Resolution
+			-- lazily merges "*" defaults with the named config when a buffer attaches.
+			for server_name, server in pairs(servers) do
+				vim.lsp.config(server_name, server)
+			end
+
+			-- Install the configured servers and let mason-lspconfig auto-enable
+			-- them (via vim.lsp.enable) once they are available.
 			require("mason-lspconfig").setup({
-				handlers = {
-					function(server_name)
-						local server = servers[server_name] or {}
-						-- This handles overriding only values explicitly passed
-						-- by the server configuration above. Useful when disabling
-						-- certain features of an LSP (for example, turning off formatting for tsserver)
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						vim.lsp.config(server)
-					end,
-				},
+				ensure_installed = vim.tbl_keys(servers),
+				-- nvim-jdtls starts jdtls itself
+				automatic_enable = { exclude = { "jdtls" } },
 			})
 
+			-- sourcekit ships with Xcode, so it is configured/enabled directly
+			-- rather than through mason.
 			vim.lsp.config("sourcekit", {
 				capabilities = capabilities,
-				-- capabilities = vim.tbl_deep_extend("force", capabilities, {
-				-- 	workspace = {
-				-- 		didChangeWatchedFiles = {
-				-- 			dynamicRegistration = true,
-				-- 		},
-				-- 	},
-				-- }),
 			})
-			vim.lsp.enable(vim.tbl_keys(servers))
 			vim.lsp.enable("sourcekit")
 
 			vim.api.nvim_create_autocmd("FileType", {
 				pattern = "java",
-				callback = function(args)
+				callback = function()
 					require("jdtls.jdtls_setup").setup()
 				end,
 			})
+			-- FileType already fired for a buffer opened at startup
+			if vim.bo.filetype == "java" then
+				require("jdtls.jdtls_setup").setup()
+			end
 		end,
 	},
 }

@@ -1,41 +1,44 @@
 {
   "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
   "palette": {
-    "os": "#ACB0BE",
+    "blue": "#89B4FA",
     "closer": "p:os",
-    "pink": "#F5C2E7",
     "lavender": "#B4BEFE",
-    "blue": "#89B4FA"
+    "os": "#ACB0BE",
+    "pink": "#F5C2E7"
   },
   "blocks": [
     {
+      "type": "prompt",
       "alignment": "left",
       "segments": [
         {
-          "type": "python",
-          "style": "plain",
-          "foreground": "p:os",
           "properties": {
+            "cache_duration": "none",
             "display_mode": "context",
             "folder_name_fallback": false
           },
-          "template": "{{ if .Venv }}({{ .Venv }} - {{ .Full }}) {{ end }}"
+          "template": "{{ if .Venv }}({{ .Venv }} - {{ .Full }}) {{ end }}",
+          "foreground": "p:os",
+          "type": "python",
+          "style": "plain"
         },
         {
-          "foreground": "p:pink",
           "properties": {
+            "cache_duration": "none",
             "folder_icon": "..\ue5fe..",
             "home_icon": "~",
             "style": "agnoster_short"
           },
-          "style": "plain",
           "template": "{{ .Path }} ",
-          "type": "path"
+          "foreground": "p:pink",
+          "type": "path",
+          "style": "plain"
         },
         {
-          "foreground": "p:lavender",
           "properties": {
             "branch_icon": "\ue725 ",
+            "cache_duration": "none",
             "cherry_pick_icon": "\ue29b ",
             "commit_icon": "\uf417 ",
             "fetch_status": true,
@@ -46,20 +49,24 @@
             "revert_icon": "\uf0e2 ",
             "tag_icon": "\uf412 "
           },
-          "template": " {{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }}*{{ end }} <cyan>{{ if gt .Behind 0 }}⇣{{ end }}{{ if gt .Ahead 0 }}⇡{{ end }}</>",
-          "style": "plain",
-          "type": "git"
+          "template": " {{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }}*{{ end }} <cyan>{{ if gt .Behind 0 }}\u21e3{{ end }}{{ if gt .Ahead 0 }}\u21e1{{ end }}</>",
+          "foreground": "p:lavender",
+          "type": "git",
+          "style": "plain"
         },
         {
-          "style": "plain",
-          "foreground": "p:closer",
+          "properties": {
+            "cache_duration": "none"
+          },
           "template": "\uf105",
-          "type": "text"
+          "foreground": "p:closer",
+          "type": "text",
+          "style": "plain"
         }
-      ],
-      "type": "prompt"
+      ]
     }
   ],
+  "version": 3,
   "final_space": true,
-  "version": 2
+  "streaming": 100
 }
