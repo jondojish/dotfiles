@@ -13,11 +13,11 @@ return {
 		local builtin = require("telescope.builtin")
 
 		local function build_find_command(ignored_patterns)
-			local command = { "rg", "--files", "--hidden" }
+			local command = { "fd", "--type", "f", "--hidden" }
 
 			-- Add each ignore pattern with --iglob
 			for _, pattern in ipairs(ignored_patterns) do
-				table.insert(command, "--iglob")
+				table.insert(command, "--exclude")
 				table.insert(command, pattern)
 			end
 
@@ -46,10 +46,20 @@ return {
 			})
 		end, { desc = "Config files" })
 		vim.keymap.set("n", "<leader>pg", builtin.git_files, { desc = "Search Git files" })
-		-- vim.keymap.set("n", "<leader>ps", builtin.live_grep, { desc = "Grep in project" })
 		vim.keymap.set("n", "<leader>ps", function()
-			builtin.grep_string({ shorten_path = true, word_match = "-w", only_sort_text = true, search = "" })
-		end, { desc = "Grep in project" })
+			builtin.live_grep({
+				search = "",
+				only_sort_text = true,
+				additional_args = function()
+					return { "--smart-case" }
+				end,
+				attach_mappings = function(_, map)
+					-- Press Ctrl+Space inside live_grep to switch to true fuzzy filtering
+					map("i", "<C-f>", actions.to_fuzzy_refine)
+					return true
+				end,
+			})
+		end, { desc = "Grep in Project" })
 		vim.keymap.set("n", "<leader>/", builtin.current_buffer_fuzzy_find, { desc = "Grep in buffer" })
 		vim.keymap.set("n", "<leader>pk", "<cmd>Telescope keymaps<cr>", { desc = "Search keybinds" })
 		require("telescope").setup({
