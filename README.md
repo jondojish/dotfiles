@@ -18,12 +18,15 @@
 - install kitty `brew install --cask kitty`
 
 ### Zsh 
-- install oh-my-zsh `sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"`
-- install fzf `brew install fzf`
+- macOS uses native zsh completion, history and BSD `ls` colors
 - install oh-my-posh `brew install jandedobbeleer/oh-my-posh/oh-my-posh`
 
-### fzf + eza + bat
-- `brew install fzf eza bat`
+### fzf + fd + bat
+- `brew install fzf fd bat`
+
+### Java
+- Install Amazon Corretto 21 and 25 under `~/Library/Java/JavaVirtualMachines` or `/Library/Java/JavaVirtualMachines`.
+- New shells default to Java 21. Run `java25` or `java21` to switch `JAVA_HOME` in the current shell.
 
 ### Aerospace
 - install aerospace `brew install --cask aerospace`

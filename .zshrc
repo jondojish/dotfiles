@@ -1,6 +1,18 @@
-# Path to your Oh My Zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
-source $ZSH/oh-my-zsh.sh
+# Native zsh history, navigation and completion.
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=10000
+setopt share_history extended_history hist_ignore_dups hist_ignore_space hist_verify
+setopt auto_cd auto_pushd pushd_ignore_dups complete_in_word
+bindkey -e
+autoload -Uz compinit
+compinit -i -d "${ZDOTDIR:-$HOME}/.zcompdump-$ZSH_VERSION"
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' menu select
+
+# macOS ls uses BSD colors when writing to a terminal.
+export CLICOLOR=1
+export LSCOLORS=Gxfxcxdxbxegedabagacad
 
 if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
     eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/ohmyposh.json)"
@@ -59,7 +71,7 @@ export FZF_DEFAULT_OPTS="--height 50% --layout=default --border --color=hl:#2dd4
 
 # Setup fzf previews
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always -n --line-range :500 {}'"
-export FZF_ALT_C_OPTS="--preview 'eza --icons=always --tree --color=always {} | head -200'"
+export FZF_ALT_C_OPTS="--preview 'CLICOLOR_FORCE=1 /bin/ls -GA1 {} | head -200'"
 
 # search for any subdir in ~/Developer with a depth of one and cd into it
 function dev() {
@@ -69,10 +81,6 @@ function dev() {
     fi
 }
 
-
-# Next level of an ls 
-# options :  --no-filesize --no-time --no-permissions 
-alias l="eza --no-filesize --no-time --color=always --icons=always --no-user --no-permissions"
 
 # Script to list recent files and open nvim using fzf
 # set to an alias nlof in .zshrc
@@ -129,7 +137,18 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
         if [[ $version == v<->.<->.<-> && -x "$prefix/bin/node" ]]; then
             export NVM_BIN="$prefix/bin" NVM_INC="$prefix/include/node"
             path=("$NVM_BIN" ${path:#$NVM_DIR/versions/node/*/bin})
-            source "$NVM_DIR/nvm.sh" --no-use
+            # Node and global tools are ready now. Load the manager on demand.
+            nvm() {
+                unfunction nvm
+                source "$NVM_DIR/nvm.sh" --no-use || return
+                nvm "$@"
+            }
+            # NVM's completion script calls nvm_ls for installed versions.
+            nvm_ls() {
+                unfunction nvm_ls
+                source "$NVM_DIR/nvm.sh" --no-use || return
+                nvm_ls "$@"
+            }
         else
             source "$NVM_DIR/nvm.sh"
         fi
@@ -137,6 +156,14 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
     [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
 fi
 
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+# Prefer user-installed Corretto bundles, then system-wide installations.
+for version in 21 25; do
+    jdk="/Library/Java/JavaVirtualMachines/amazon-corretto-$version.jdk/Contents/Home"
+    [[ -x "$HOME$jdk/bin/java" ]] && jdk="$HOME$jdk"
+    export "JAVA_${version}_HOME=$jdk"
+done
+unset version jdk
+
+export JAVA_HOME="$JAVA_21_HOME"
+alias java21='export JAVA_HOME="$JAVA_21_HOME"'
+alias java25='export JAVA_HOME="$JAVA_25_HOME"'
