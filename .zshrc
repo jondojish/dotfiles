@@ -1,3 +1,8 @@
+# Profile startup with: ZPROF=1 zsh -lic exit
+if [[ $ZPROF == 1 ]]; then
+    zmodload zsh/zprof
+fi
+
 # Native zsh history, navigation and completion.
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=50000
@@ -167,3 +172,7 @@ unset version jdk
 export JAVA_HOME="$JAVA_21_HOME"
 alias java21='export JAVA_HOME="$JAVA_21_HOME"'
 alias java25='export JAVA_HOME="$JAVA_25_HOME"'
+
+if [[ $ZPROF == 1 ]]; then
+    zprof
+fi
