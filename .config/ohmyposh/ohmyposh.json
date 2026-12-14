@@ -13,60 +13,61 @@
       "alignment": "left",
       "segments": [
         {
-          "properties": {
-            "cache_duration": "none",
-            "display_mode": "context",
+          "type": "python",
+          "style": "plain",
+          "foreground": "p:os",
+          "cache": {
+            "duration": "1h",
+            "strategy": "folder"
+          },
+          "options": {
+            "display_mode": "environment",
             "folder_name_fallback": false
           },
-          "template": "{{ if .Venv }}({{ .Venv }} - {{ .Full }}) {{ end }}",
-          "foreground": "p:os",
-          "type": "python",
-          "style": "plain"
+          "template": "{{ if .Venv }}({{ .Venv }} - {{ .Full }}) {{ end }}"
         },
         {
-          "properties": {
-            "cache_duration": "none",
+          "type": "path",
+          "style": "plain",
+          "foreground": "p:pink",
+          "options": {
             "folder_icon": "..\ue5fe..",
             "home_icon": "~",
             "style": "agnoster_short"
           },
-          "template": "{{ .Path }} ",
-          "foreground": "p:pink",
-          "type": "path",
-          "style": "plain"
+          "template": "{{ .Path }} "
         },
         {
-          "properties": {
+          "type": "git",
+          "style": "plain",
+          "foreground": "p:lavender",
+          "cache": {
+            "duration": "5s",
+            "strategy": "folder"
+          },
+          "options": {
+            "native_status": true,
             "branch_icon": "\ue725 ",
-            "cache_duration": "none",
             "cherry_pick_icon": "\ue29b ",
             "commit_icon": "\uf417 ",
-            "fetch_status": true,
-            "fetch_upstream_icon": false,
             "merge_icon": "\ue727 ",
             "no_commits_icon": "\uf0c3 ",
             "rebase_icon": "\ue728 ",
             "revert_icon": "\uf0e2 ",
             "tag_icon": "\uf412 "
           },
-          "template": " {{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }}*{{ end }} <cyan>{{ if gt .Behind 0 }}\u21e3{{ end }}{{ if gt .Ahead 0 }}\u21e1{{ end }}</>",
-          "foreground": "p:lavender",
-          "type": "git",
-          "style": "plain"
+          "template": " {{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }}*{{ end }} <cyan>{{ if gt .Behind 0 }}\u21e3{{ end }}{{ if gt .Ahead 0 }}\u21e1{{ end }}</>"
         },
         {
-          "properties": {
-            "cache_duration": "none"
-          },
-          "template": "\uf105",
-          "foreground": "p:closer",
           "type": "text",
-          "style": "plain"
+          "style": "plain",
+          "foreground": "p:closer",
+          "template": "\uf105"
         }
       ]
     }
   ],
-  "version": 3,
+  "version": 4,
   "final_space": true,
   "streaming": 100
 }
