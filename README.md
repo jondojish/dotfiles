@@ -19,7 +19,9 @@
 
 ### Zsh 
 - macOS uses native zsh completion, history and BSD `ls` colors
-- install oh-my-posh `brew install jandedobbeleer/oh-my-posh/oh-my-posh`
+- Install Powerlevel10k with `brew install powerlevel10k`. Load Homebrew's `brew shellenv` in `~/.zprofile` so Zsh can find the theme via `$HOMEBREW_PREFIX`.
+- Edit `.p10k.zsh` to customize the prompt. Instant Prompt starts on subsequent shell launches. Apple Terminal keeps its default prompt.
+- To restore Oh My Posh, comment out the Powerlevel10k block in `.zshrc`, uncomment the Oh My Posh block and start a new shell. The original theme is in `.config/ohmyposh/ohmyposh.json`. If needed, install it with `brew install jandedobbeleer/oh-my-posh/oh-my-posh`.
 
 ### fzf + fd + bat
 - `brew install fzf fd bat`

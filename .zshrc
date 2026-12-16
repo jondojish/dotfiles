@@ -3,6 +3,24 @@ if [[ $ZPROF == 1 ]]; then
     zmodload zsh/zprof
 fi
 
+# Instant Prompt redirects stdin while .zshrc loads. Remember the original tty for fzf.
+[[ -t 0 ]] && _fzf_tty=1
+# To switch back, comment out this block and uncomment Oh My Posh below.
+_p10k_theme="${HOMEBREW_PREFIX:-/opt/homebrew}/share/powerlevel10k/powerlevel10k.zsh-theme"
+if [[ $TERM_PROGRAM != Apple_Terminal && -r $_p10k_theme ]]; then
+    _instant_prompt="${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+    [[ -r $_instant_prompt ]] && source "$_instant_prompt"
+    unset _instant_prompt
+    source "${${(%):-%x}:A:h}/.p10k.zsh"
+    source "$_p10k_theme"
+fi
+unset _p10k_theme
+
+# Oh My Posh
+# if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
+#     eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/ohmyposh.json)"
+# fi
+
 # Native zsh history, navigation and completion.
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=50000
@@ -18,10 +36,6 @@ zstyle ':completion:*' menu select
 # macOS ls uses BSD colors when writing to a terminal.
 export CLICOLOR=1
 export LSCOLORS=Gxfxcxdxbxegedabagacad
-
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
-    eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/ohmyposh.json)"
-fi
 
 # User configuration
 
@@ -59,13 +73,14 @@ export LDFLAGS="-L/opt/homebrew/opt/openssl/lib"
 
 # NOTE: FZF
 # Set up fzf key bindings and fuzzy completion
-if [[ -t 0 && -o zle ]]; then
+if [[ $_fzf_tty == 1 && -o zle ]]; then
     if [[ -f ~/.fzf.zsh ]]; then
         source ~/.fzf.zsh
     else
         eval "$(fzf --zsh)"
     fi
 fi
+unset _fzf_tty
 
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git "
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
